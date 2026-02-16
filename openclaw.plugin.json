@@ -1,0 +1,42 @@
+{
+  "id": "openclaw-strapi-cms",
+  "name": "Strapi CMS",
+  "description": "Full content lifecycle management for Strapi v5 — create, update, list, publish, schedule, and track content with structured brief metadata.",
+  "configSchema": {
+    "type": "object",
+    "required": ["strapiUrl", "strapiApiToken"],
+    "additionalProperties": false,
+    "properties": {
+      "strapiUrl": {
+        "type": "string",
+        "description": "Strapi base URL (e.g., https://strapi.op-hub.com)"
+      },
+      "strapiApiToken": {
+        "type": "string",
+        "description": "Strapi API token with content read/write permissions"
+      },
+      "defaultBrand": {
+        "type": "string",
+        "description": "Default brand key used when creating content (e.g., CRE-11TRUST)"
+      }
+    }
+  },
+  "uiHints": {
+    "strapiUrl": {
+      "label": "Strapi URL",
+      "placeholder": "https://strapi.op-hub.com",
+      "help": "The base URL of your Strapi CMS instance"
+    },
+    "strapiApiToken": {
+      "label": "API Token",
+      "sensitive": true,
+      "help": "Generate in Strapi Admin → Settings → API Tokens"
+    },
+    "defaultBrand": {
+      "label": "Default Brand",
+      "placeholder": "CRE-11TRUST",
+      "help": "Optional brand key to use when none is specified",
+      "advanced": true
+    }
+  }
+}

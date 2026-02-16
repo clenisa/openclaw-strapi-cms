@@ -1,0 +1,12 @@
+{
+  "name": "openclaw-strapi-cms",
+  "version": "1.0.0",
+  "description": "OpenClaw plugin for Strapi CMS content lifecycle management",
+  "type": "module",
+  "main": "index.ts",
+  "license": "MIT",
+  "keywords": ["openclaw", "strapi", "cms", "plugin"],
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
