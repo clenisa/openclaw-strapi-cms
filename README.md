@@ -5,8 +5,8 @@ OpenClaw plugin that gives any agent full content lifecycle management against a
 ## Quick Start
 
 ```bash
-# 1. Clone into OpenClaw's plugin directory
-cd ~/.openclaw/plugins
+# 1. Clone into OpenClaw's extensions directory
+cd ~/.openclaw/extensions
 git clone https://github.com/clenisa/openclaw-strapi-cms.git
 
 # 2. Add config to openclaw.json
@@ -15,6 +15,10 @@ git clone https://github.com/clenisa/openclaw-strapi-cms.git
 # 3. Restart OpenClaw gateway
 # Your agent now has cms_create, cms_update, cms_list, cms_get, cms_publish, cms_status, cms_delete
 ```
+
+> **Note:** Plugins must live in `~/.openclaw/extensions/`, not `~/.openclaw/plugins/`.
+> OpenClaw only discovers extensions from `extensions/` directories. Placing the
+> plugin elsewhere will cause a "plugin not found" error.
 
 ## Requirements
 
@@ -30,20 +34,30 @@ Add to your `openclaw.json` (global at `~/.openclaw/openclaw.json` or workspace-
 ```jsonc
 {
   "plugins": {
-    "openclaw-strapi-cms": {
-      "strapiUrl": "https://your-strapi-instance.com",
-      "strapiApiToken": "your-api-token-here",
-      "defaultBrand": "CRE-11TRUST"  // optional
+    "entries": {
+      "openclaw-strapi-cms": {
+        "enabled": true,
+        "config": {
+          "strapiUrl": "https://your-strapi-instance.com",
+          "strapiApiToken": "your-api-token-here",
+          "defaultBrand": "CRE-11TRUST"  // optional
+        }
+      }
     }
   }
 }
 ```
 
+> **Important:** Plugin-specific settings go inside the `config` object. Only
+> `enabled` and `config` are valid at the entry level. Putting keys like
+> `strapiUrl` directly under the plugin entry will cause an "Unrecognized keys"
+> validation error and prevent OpenClaw from starting.
+
 | Key | Required | Description |
 |-----|----------|-------------|
-| `strapiUrl` | Yes | Base URL of your Strapi instance |
-| `strapiApiToken` | Yes | Strapi API token (see [Creating an API Token](#creating-an-api-token)) |
-| `defaultBrand` | No | Default brand key used when creating content without specifying a brand |
+| `config.strapiUrl` | Yes | Base URL of your Strapi instance |
+| `config.strapiApiToken` | Yes | Strapi API token (see [Creating an API Token](#creating-an-api-token)) |
+| `config.defaultBrand` | No | Default brand key used when creating content without specifying a brand |
 
 ## Tools
 
@@ -238,11 +252,13 @@ openclaw-strapi-cms/
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `Missing required config` in logs | `strapiUrl` or `strapiApiToken` not set | Add both to `openclaw.json` plugin config |
+| `Unrecognized keys: "strapiUrl"` | Config keys at wrong nesting level | Move `strapiUrl`/`strapiApiToken` inside a `config` object under the plugin entry (see [Configuration](#configuration)) |
+| `plugin not found: openclaw-strapi-cms` | Plugin in wrong directory | Move from `~/.openclaw/plugins/` to `~/.openclaw/extensions/` — OpenClaw only discovers from `extensions/` |
+| `Missing required config` in logs | `strapiUrl` or `strapiApiToken` not set | Add both inside the `config` object in `openclaw.json` plugin entry |
 | `Strapi 400: Invalid key agent_metadata` | Strapi schema missing the field | Add `agent_metadata` JSON field to the content type schema, rebuild Strapi |
 | `Strapi 403: Forbidden` | API token lacks permissions | Check token permissions in Strapi Admin → Settings → API Tokens |
 | `Strapi 404` on get/update | Wrong `documentId` (using numeric id instead) | Strapi v5 uses `documentId` (alphanumeric), not the numeric `id` |
-| Tools not appearing in agent | Plugin not discovered | Verify plugin is in `~/.openclaw/plugins/` or workspace `.openclaw/plugins/`, restart gateway |
+| Tools not appearing in agent | Plugin not discovered | Verify plugin is in `~/.openclaw/extensions/` or workspace `.openclaw/extensions/`, restart gateway |
 | Duplicate content on retry | No `request_id` set | Always pass `request_id` on `cms_create` for idempotency |
 | Rate limit errors from Strapi | Too many concurrent requests | Built-in 10 req/s throttle should handle this; increase `minInterval` in strapi-client.ts if needed |
 
